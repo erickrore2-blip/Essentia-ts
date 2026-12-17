@@ -56,7 +56,8 @@ function Shell() {
         <AnimatePresence>
           {toast && <motion.div className="toast" initial={{ opacity: 0, y: 20, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: 20, x: '-50%' }}>{toast}</motion.div>}
         </AnimatePresence>
-        <AnimatePresence>{splash && <Splash appName="Essentia Ts" tagline="La tabla periódica en tu bolsillo" onDone={endSplash} />}</AnimatePresence>
+        <AnimatePresence>{splash && <Splash appMark="./brand/essentia-mark.png" tagline="Tabla periódica" onDone={endSplash}
+          wordmark={<span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: 40, color: '#1A1F4E' }}>ESSENTIA<span style={{ color: '#D62FD0' }}>-TS</span></span>} />}</AnimatePresence>
         
       </div>
     </MotionConfig>

@@ -14,12 +14,10 @@ export default function Tabla() {
   return (
     <>
       <div className="row" style={{ margin: '0 8px 8px' }}>
-        <motion.div initial={{ rotate: -90, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-          style={{ width: 42, height: 42, borderRadius: 14, background: 'var(--primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }} aria-hidden="true">
-          <motion.span animate={{ rotate: 360 }} transition={{ duration: 12, repeat: Infinity, ease: 'linear' }} style={{ display: 'flex' }}><Icon.atom /></motion.span>
-        </motion.div>
+        <motion.img src="./brand/essentia-mark.png" alt="" initial={{ rotate: -120, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 14 }}
+          style={{ width: 48, height: 48 }} />
         <div style={{ flex: 1 }}>
-          <h1 style={{ margin: 0, fontSize: '1.6rem', fontWeight: 700, lineHeight: 1 }}>Essentia Ts</h1>
+          <h1 style={{ margin: 0, fontFamily: 'Nunito, sans-serif', fontSize: '1.5rem', fontWeight: 900, lineHeight: 1, color: '#1A1F4E' }}>ESSENTIA<span style={{ color: '#D62FD0' }}>-TS</span></h1>
           <p className="label" style={{ marginTop: 4 }}>Tabla periódica · 118 elementos</p>
         </div>
         <button className="icon-btn" aria-label="Buscar elemento" onClick={() => setTab('buscar')}><Icon.search /></button>

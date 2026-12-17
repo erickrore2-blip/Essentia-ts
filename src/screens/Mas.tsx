@@ -303,7 +303,7 @@ function Ajustes() {
 function Acerca() {
   return (
     <section className="card" style={{ lineHeight: 1.5, fontSize: '.9rem', fontWeight: 600 }}>
-      <h2 style={{ fontSize: '1.4rem' }}>Essentia Ts</h2>
+      <img src="./brand/essentia-logo.png" alt="Essentia-Ts, tabla periódica" style={{ display: 'block', width: '70%', margin: '0 auto 12px' }} />
       <p style={{ margin: '0 0 10px' }}>Tabla periódica interactiva para estudiantes de Telesecundaria. Funciona sin internet.</p>
       <p className="label" style={{ marginBottom: 10 }}>Versión {__APP_VERSION__}</p>
       <p style={{ margin: 0, color: 'var(--ink2)' }}>Datos de los elementos: proyecto Periodic-Table-JSON (Bowserinator), basado en Wikipedia, licencia CC BY-SA 3.0. Nombres en español y contenido educativo de Essentia Ts.</p>
