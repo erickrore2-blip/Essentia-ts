@@ -75,3 +75,5 @@ h1, h2, h3, .display { font-family: 'Fredoka', 'Nunito', sans-serif; }
 table.sol { border-collapse: separate; border-spacing: 3px; font-size: .72rem; font-weight: 800; }
 table.sol th { padding: 4px; color: var(--ink2); white-space: nowrap; }
 table.sol td { width: 38px; height: 34px; text-align: center; border-radius: 8px; }
+
+.screen.ficha { padding-bottom: calc(16px + var(--safe-bottom)); }

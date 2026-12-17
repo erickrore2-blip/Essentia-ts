@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { CATS, ELEMENTS, FACTS, mass, prettyConfig, valence } from '../data/elements';
+import { USES } from '../data/uses';
 import { Bohr, Icon } from '../components/ui';
 import { useApp } from '../lib/store';
 
@@ -79,6 +80,16 @@ export default function Ficha({ z }: { z: number }) {
             </div>
           </section>
 
+          <section className="card" style={{ background: 'var(--ok-soft)' }}>
+            <h2 style={{ color: 'var(--ok-ink)' }}>¿Para qué sirve? ¿Dónde se usa?</h2>
+            {(USES[z] || []).map((u, i) => (
+              <motion.div key={u} className="row" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.08 }} style={{ alignItems: 'flex-start', marginBottom: 6 }}>
+                <span style={{ width: 22, height: 22, borderRadius: 8, background: '#fff', color: 'var(--ok-ink)', fontSize: '.72rem', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{i + 1}</span>
+                <span style={{ fontSize: '.9rem', fontWeight: 700, lineHeight: 1.35, color: 'var(--ink2)' }}>{u}</span>
+              </motion.div>
+            ))}
+          </section>
+
           {FACTS[z] && (
             <section className="card" style={{ background: 'var(--warm)' }}>
               <h2 style={{ color: 'var(--warm-ink)' }}>¿Sabías que…?</h2>
@@ -94,7 +105,7 @@ export default function Ficha({ z }: { z: number }) {
         </motion.div>
       </AnimatePresence>
 
-      <div className="tabbar" style={{ justifyContent: 'space-between', padding: '0 10px' }}>
+      <div className="tabbar" style={{ position: 'sticky', left: 'auto', right: 'auto', bottom: 'calc(12px + var(--safe-bottom))', marginTop: 16, justifyContent: 'space-between', padding: '0 10px' }}>
         <button className="btn soft" style={{ height: 46, fontSize: '.8rem' }} disabled={!prev} onClick={() => go(-1)} aria-label="Elemento anterior">{prev ? <>← {prev.z} · {prev.n}</> : '—'}</button>
         <button className="btn soft" style={{ height: 46, fontSize: '.8rem' }} disabled={!next} onClick={() => go(1)} aria-label="Elemento siguiente">{next ? <>{next.n} · {next.z} →</> : '—'}</button>
       </div>

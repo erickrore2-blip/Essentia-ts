@@ -45,7 +45,7 @@ function Shell() {
         <TabBar />
         <AnimatePresence>
           {stack.map((r, i) => (
-            <motion.div key={i + routeKey(r)} className="screen" style={{ background: 'var(--bg)', zIndex: 25 + i, boxShadow: '-8px 0 30px rgba(27,31,59,.12)' }}
+            <motion.div key={i + routeKey(r)} className={'screen' + (r.name === 'ficha' ? ' ficha' : '')} style={{ background: 'var(--bg)', zIndex: 25 + i, boxShadow: '-8px 0 30px rgba(27,31,59,.12)' }}
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 380, damping: 40 }}>
               {r.name === 'ficha' && <Ficha z={r.z} />}
               {r.name === 'lewis' && <Lewis topic={r.topic} />}
@@ -56,7 +56,7 @@ function Shell() {
         <AnimatePresence>
           {toast && <motion.div className="toast" initial={{ opacity: 0, y: 20, x: '-50%' }} animate={{ opacity: 1, y: 0, x: '-50%' }} exit={{ opacity: 0, y: 20, x: '-50%' }}>{toast}</motion.div>}
         </AnimatePresence>
-        <AnimatePresence>{splash && <Splash appMark="./brand/essentia-mark.png" tagline="Tabla periódica" onDone={endSplash}
+        <AnimatePresence>{splash && <Splash appMark="./brand/essentia-mark.png" tagline="Tabla periódica" version={__APP_VERSION__} colors={['#8B5CF6', '#EC4899', '#22D3EE', '#FBBF24', '#6366F1']} onDone={endSplash}
           wordmark={<span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: 40, color: '#1A1F4E' }}>ESSENTIA<span style={{ color: '#D62FD0' }}>-TS</span></span>} />}</AnimatePresence>
         
       </div>

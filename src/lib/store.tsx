@@ -7,8 +7,8 @@ export type Route =
   | { name: 'tool'; tool: ToolName };
 export type ToolName = 'calc' | 'comparar' | 'solubilidad' | 'moeller' | 'glosario' | 'notas' | 'ajustes' | 'acerca';
 
-interface Settings { fontScale: number; motion: boolean; favs: number[]; notes: Record<number, string> }
-const DEFAULTS: Settings = { fontScale: 1, motion: true, favs: [], notes: {} };
+interface Settings { fontScale: number; motion: boolean; favs: number[]; notes: Record<number, string>; found: string[] }
+const DEFAULTS: Settings = { fontScale: 1, motion: true, favs: [], notes: {}, found: [] };
 const KEY = 'essentia-ts:settings';
 
 function load(): Settings {

@@ -3,6 +3,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { BY_SYMBOL, CATS, ELEMENTS, mass, prettyConfig, type El } from '../data/elements';
 import { BackHeader } from '../components/ui';
 import { useApp, type ToolName } from '../lib/store';
+import { AUTHOR } from '../ts-brand/Splash';
 
 const MENU: { t: ToolName; title: string; sub: string; bg: string; fg: string }[] = [
   { t: 'solubilidad', title: 'Tabla de solubilidad', sub: 'Cationes × aniones', bg: '#FFF1A8', fg: '#5C4400' },
@@ -305,7 +306,8 @@ function Acerca() {
     <section className="card" style={{ lineHeight: 1.5, fontSize: '.9rem', fontWeight: 600 }}>
       <img src="./brand/essentia-logo.png" alt="Essentia-Ts, tabla periódica" style={{ display: 'block', width: '70%', margin: '0 auto 12px' }} />
       <p style={{ margin: '0 0 10px' }}>Tabla periódica interactiva para estudiantes de Telesecundaria. Funciona sin internet.</p>
-      <p className="label" style={{ marginBottom: 10 }}>Versión {__APP_VERSION__}</p>
+      <p style={{ margin: '0 0 2px', textAlign: 'center', fontWeight: 800 }}>{AUTHOR}</p>
+      <p className="label" style={{ marginBottom: 14, textAlign: 'center' }}>Versión {__APP_VERSION__}</p>
       <p style={{ margin: 0, color: 'var(--ink2)' }}>Datos de los elementos: proyecto Periodic-Table-JSON (Bowserinator), basado en Wikipedia, licencia CC BY-SA 3.0. Nombres en español y contenido educativo de Essentia Ts.</p>
     </section>
   );
