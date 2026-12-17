@@ -5,9 +5,10 @@ import { BackHeader } from '../components/ui';
 import { useApp, type ToolName } from '../lib/store';
 import { AUTHOR } from '../ts-brand/Splash';
 import { CARD_COMPOUND, CARD_IDS, MARKER_SVG } from '../data/arCards';
+import { cardsHtml, printHtml } from '../lib/print';
 
 const MENU: { t: ToolName; title: string; sub: string; bg: string; fg: string }[] = [
-  { t: 'tarjetas', title: 'Realidad aumentada', sub: 'Tarjetas para imprimir', bg: '#F3E8FF', fg: '#6B21A8' },
+  { t: 'tarjetas', title: 'Realidad aumentada', sub: 'Tarjetas: ver e imprimir', bg: '#F3E8FF', fg: '#6B21A8' },
   { t: 'solubilidad', title: 'Tabla de solubilidad', sub: 'Cationes × aniones', bg: '#FFF1A8', fg: '#5C4400' },
   { t: 'comparar', title: 'Comparar elementos', sub: 'Dos elementos lado a lado', bg: '#D3F3E1', fg: '#06582F' },
   { t: 'moeller', title: 'Configuración electrónica', sub: 'Diagrama de Moeller', bg: '#D9E7FF', fg: '#123C8C' },
@@ -315,28 +316,65 @@ function Acerca() {
   );
 }
 
-/* ---------- Realidad aumentada: tarjetas ---------- */
+/* ---------- Realidad aumentada: tarjetas e impresión ---------- */
 function Tarjetas() {
-  const { push } = useApp();
+  const { push, showToast } = useApp();
+  const [sel, setSel] = useState<number[]>(CARD_IDS);
+  const [copies, setCopies] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const toggle = (id: number) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id].sort((a, b) => a - b)));
+  const ids = sel.flatMap((id) => Array(copies).fill(id) as number[]);
+  const sheets = Math.ceil(ids.length / 6);
+  const print = async () => {
+    if (!ids.length) { showToast('Elige al menos una tarjeta'); return; }
+    setBusy(true);
+    try { await printHtml(cardsHtml(ids), 'Tarjetas Essentia-Ts'); } catch { showToast('No se pudo abrir la impresión'); }
+    setBusy(false);
+  };
   return (
     <>
       <section className="card">
         <p style={{ margin: 0, fontSize: '.9rem', lineHeight: 1.5, fontWeight: 600 }}>
-          Imprime las tarjetas (o muéstralas en otra pantalla), abre la cámara y apunta a una: la molécula aparece en 3D encima.
-          Puedes poner varias tarjetas juntas para compararlas. La tarjeta <b>Libre</b> muestra el compuesto que elijas.
+          Apunta la cámara a una tarjeta y la molécula aparece en 3D encima. Puedes juntar varias para compararlas.
+          La tarjeta <b>Libre</b> muestra el compuesto que elijas.
         </p>
         <motion.button whileTap={{ scale: 0.96 }} className="btn block" style={{ marginTop: 12, background: 'linear-gradient(90deg, #8B5CF6, #EC4899)', color: '#fff' }} onClick={() => push({ name: 'ar' })}>Abrir la cámara</motion.button>
-        <p className="label" style={{ marginTop: 10 }}>Consejos: buena luz, la tarjeta completa a la vista y sin doblar. El cuadro negro debe medir al menos 5 cm.</p>
+        <p className="label" style={{ marginTop: 10 }}>Consejos: buena luz, la tarjeta completa a la vista y sin doblar. También sirven mostradas en la pantalla de otro celular.</p>
       </section>
-      <div className="grid2" style={{ gap: 10, marginTop: 12 }}>
-        {CARD_IDS.map((id) => {
-          const c = CARD_COMPOUND[id];
+
+      <section className="card">
+        <h2>Imprimir tarjetas</h2>
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <span style={{ fontWeight: 800, fontSize: '.9rem' }}>Copias de cada una</span>
+          <div className="row" style={{ gap: 6 }}>
+            <button className="btn soft" style={{ width: 44, height: 44, padding: 0, fontSize: '1.3rem' }} aria-label="Menos copias" onClick={() => setCopies(Math.max(1, copies - 1))}>−</button>
+            <motion.span key={copies} initial={{ scale: 1.5 }} animate={{ scale: 1 }} className="display" style={{ width: 30, textAlign: 'center', fontSize: '1.3rem', fontWeight: 700 }}>{copies}</motion.span>
+            <button className="btn soft" style={{ width: 44, height: 44, padding: 0, fontSize: '1.3rem' }} aria-label="Más copias" onClick={() => setCopies(Math.min(40, copies + 1))}>+</button>
+          </div>
+        </div>
+        <div className="row" style={{ marginTop: 10, gap: 8 }}>
+          <button className="chip" style={{ background: '#F1F2F8' }} onClick={() => setSel(CARD_IDS)}>Todas</button>
+          <button className="chip" style={{ background: '#F1F2F8' }} onClick={() => setSel([])}>Ninguna</button>
+          <span className="label" style={{ marginLeft: 'auto' }}>{sel.length} elegidas</span>
+        </div>
+        <motion.button whileTap={{ scale: 0.96 }} disabled={busy} className="btn primary block" style={{ marginTop: 12, opacity: ids.length ? 1 : 0.5 }} onClick={print}>
+          {busy ? 'Abriendo…' : `Imprimir ${ids.length} tarjeta${ids.length === 1 ? '' : 's'} · ${sheets} hoja${sheets === 1 ? '' : 's'}`}
+        </motion.button>
+        <p className="label" style={{ marginTop: 8 }}>Se abre el menú de impresión del celular: elige tu impresora o “Guardar como PDF”. Imprime en tamaño carta, al 100 %.</p>
+      </section>
+
+      <p className="label" style={{ margin: '14px 8px 8px' }}>Toca una tarjeta para incluirla o quitarla de la impresión</p>
+      <div className="grid2" style={{ gap: 10 }}>
+        {CARD_IDS.map((id, i) => {
+          const c = CARD_COMPOUND[id]; const on = sel.includes(id);
           return (
-            <div key={id} className="card" style={{ padding: 12, textAlign: 'center' }}>
+            <motion.button key={id} onClick={() => toggle(id)} aria-pressed={on} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0, scale: on ? 1 : 0.95 }} transition={{ delay: Math.min(i, 8) * 0.03 }}
+              className="card" style={{ padding: 12, textAlign: 'center', position: 'relative', outline: on ? '3px solid var(--primary)' : 'none', opacity: on ? 1 : 0.6 }}>
+              <span aria-hidden="true" style={{ position: 'absolute', top: 8, right: 8, width: 26, height: 26, borderRadius: '50%', background: on ? 'var(--primary)' : '#E3E6F3', color: '#fff', fontWeight: 900, fontSize: '.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>{on ? '✓' : ''}</span>
               <div style={{ width: '100%', aspectRatio: '1' }} dangerouslySetInnerHTML={{ __html: MARKER_SVG[id] }} />
               <b className="display" style={{ display: 'block', fontSize: '1.1rem', marginTop: 6 }}>{c ? c.f : 'Libre'}</b>
               <span className="label">{c ? c.name : 'El compuesto que elijas'}</span>
-            </div>
+            </motion.button>
           );
         })}
       </div>
