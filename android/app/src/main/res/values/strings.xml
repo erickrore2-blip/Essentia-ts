@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Essentia Ts</string>
+    <string name="title_activity_main">Essentia Ts</string>
+    <string name="package_name">mx.telesecundaria.essentia</string>
+    <string name="custom_url_scheme">mx.telesecundaria.essentia</string>
+</resources>

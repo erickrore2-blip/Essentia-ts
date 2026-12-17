@@ -1,0 +1,74 @@
+name: Compilar APK de Android
+
+# Compila la app de Android y la publica en Releases.
+# Descarga directa del último APK:
+# https://github.com/erickrore2-blip/essentia-ts/releases/latest/download/EssentiaTs.apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build:android
+      - name: Preparar llave de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            # Sin secretos: llave temporal. Para actualizar habrá que desinstalar la versión anterior.
+            PASS=$(openssl rand -hex 16)
+            echo "::add-mask::$PASS"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.jks" -alias essentia -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$PASS" -keypass "$PASS" -dname "CN=Essentia Ts, C=MX"
+            echo "ANDROID_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+          fi
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=essentia" >> "$GITHUB_ENV"
+      - name: Compilar APK firmado
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+      - run: cp android/app/build/outputs/apk/release/app-release.apk EssentiaTs.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EssentiaTs-apk
+          path: EssentiaTs.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Essentia Ts 1.0.${{ github.run_number }}
+          body: |
+            Essentia Ts · tabla periódica para Telesecundaria (funciona sin internet).
+            Descarga **EssentiaTs.apk** en tu celular y ábrelo para instalarla (permite "instalar apps desconocidas" si te lo pide).
+            Si al actualizar Android dice que la app no se puede instalar, desinstala la versión anterior primero.
+          files: EssentiaTs.apk
+          make_latest: true
+      - name: Guardar registro del error
+        if: failure()
+        run: |
+          mkdir -p /tmp/logs && tail -n 300 "$RUNNER_TEMP/gradle.log" > /tmp/logs/gradle.log || true
+          cd /tmp/logs && git init -q -b ci-logs && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Registro del error de compilación"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-logs
