@@ -187,6 +187,7 @@ function MoleculeBuilder() {
                 {view === '3d' ? (mol.crystal ? 'Así se acomodan los iones en el cristal · gíralo con el dedo' : c.kind === 'ion' ? 'Así se acomodan los iones (una unidad de fórmula) · gíralo con el dedo' : 'Gíralo con el dedo · pellizca para acercar') : <><span className="pair">●●</span> = par de electrones libre · línea = par compartido</>}
               </p>
               {c.note && <p className="label" style={{ marginTop: 4, textAlign: 'center' }}>{c.note}</p>}
+              <motion.button whileTap={{ scale: 0.96 }} onClick={() => push({ name: 'ar', key: c.key })} className="btn block" style={{ marginTop: 10, background: 'linear-gradient(90deg, #8B5CF6, #EC4899)', color: '#fff' }}>Verlo en realidad aumentada</motion.button>
               <div style={{ marginTop: 12, background: 'var(--ok-soft)', borderRadius: 16, padding: '12px 14px' }}>
                 <p style={{ margin: '0 0 6px', fontWeight: 800, color: 'var(--ok-ink)', fontSize: '.9rem' }}>¿Para qué sirve? · {c.kind === 'ion' ? 'Compuesto iónico' : 'Compuesto covalente'}</p>
                 {c.uses.map((u, i) => <motion.p key={u} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.1 }} style={{ margin: '2px 0', fontSize: '.88rem', fontWeight: 700, color: 'var(--ink2)' }}>• {u}</motion.p>)}

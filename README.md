@@ -16,3 +16,9 @@ Se compila solo con GitHub Actions en cada cambio de la rama `main` (`.github/wo
 La pantalla de inicio de las apps "Ts" está en `src/ts-brand/` y el logotipo en `public/ts-brand/logo.png`.
 
 Datos de los elementos: [Periodic-Table-JSON](https://github.com/Bowserinator/Periodic-Table-JSON) (CC BY-SA 3.0).
+
+## Realidad aumentada
+
+En **Más › Realidad aumentada** se abre la cámara: al apuntar a una tarjeta impresa, la molécula aparece en 3D encima.
+Las tarjetas usan marcadores ArUco (diccionario ARUCO_MIP_36h12, ids 0–24); la detección usa [js-aruco2](https://github.com/damianofalcioni/js-aruco2) (MIT), incluida en `public/vendor/aruco`.
+La tarjeta 0 es "libre": muestra el compuesto elegido en la app.

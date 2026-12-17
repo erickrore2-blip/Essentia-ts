@@ -11,8 +11,9 @@ import Laboratorio from './screens/Laboratorio';
 import Lewis from './screens/Lewis';
 import Quiz from './screens/Quiz';
 import Mas, { Tool } from './screens/Mas';
+import ARView from './screens/AR';
 
-function routeKey(r: Route) { return r.name === 'ficha' ? 'ficha' : r.name === 'tool' ? 'tool-' + r.tool : 'lewis'; }
+function routeKey(r: Route) { return r.name === 'ficha' ? 'ficha' : r.name === 'tool' ? 'tool-' + r.tool : r.name; }
 
 function Shell() {
   const { tab, stack, pop, setTab, settings, toast } = useApp();
@@ -45,11 +46,12 @@ function Shell() {
         <TabBar />
         <AnimatePresence>
           {stack.map((r, i) => (
-            <motion.div key={i + routeKey(r)} className={'screen' + (r.name === 'ficha' ? ' ficha' : '')} style={{ background: 'var(--bg)', zIndex: 25 + i, boxShadow: '-8px 0 30px rgba(27,31,59,.12)' }}
+            <motion.div key={i + routeKey(r)} className={'screen' + (r.name === 'ficha' ? ' ficha' : r.name === 'ar' ? ' ar' : '')} style={{ background: 'var(--bg)', zIndex: 25 + i, boxShadow: '-8px 0 30px rgba(27,31,59,.12)' }}
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', stiffness: 380, damping: 40 }}>
               {r.name === 'ficha' && <Ficha z={r.z} />}
               {r.name === 'lewis' && <Lewis topic={r.topic} />}
               {r.name === 'tool' && <Tool tool={r.tool} />}
+              {r.name === 'ar' && <ARView initial={r.key} />}
             </motion.div>
           ))}
         </AnimatePresence>

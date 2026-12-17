@@ -4,8 +4,10 @@ import { BY_SYMBOL, CATS, ELEMENTS, mass, prettyConfig, type El } from '../data/
 import { BackHeader } from '../components/ui';
 import { useApp, type ToolName } from '../lib/store';
 import { AUTHOR } from '../ts-brand/Splash';
+import { CARD_COMPOUND, CARD_IDS, MARKER_SVG } from '../data/arCards';
 
 const MENU: { t: ToolName; title: string; sub: string; bg: string; fg: string }[] = [
+  { t: 'tarjetas', title: 'Realidad aumentada', sub: 'Tarjetas para imprimir', bg: '#F3E8FF', fg: '#6B21A8' },
   { t: 'solubilidad', title: 'Tabla de solubilidad', sub: 'Cationes × aniones', bg: '#FFF1A8', fg: '#5C4400' },
   { t: 'comparar', title: 'Comparar elementos', sub: 'Dos elementos lado a lado', bg: '#D3F3E1', fg: '#06582F' },
   { t: 'moeller', title: 'Configuración electrónica', sub: 'Diagrama de Moeller', bg: '#D9E7FF', fg: '#123C8C' },
@@ -40,7 +42,7 @@ export function Tool({ tool }: { tool: ToolName }) {
   const map: Record<ToolName, [string, ReactNode]> = {
     calc: ['Masa molar', <Calculadora />], comparar: ['Comparar elementos', <Comparar />], solubilidad: ['Tabla de solubilidad', <Solubilidad />],
     moeller: ['Configuración electrónica', <Moeller />], glosario: ['Glosario', <Glosario />], notas: ['Mis notas', <Notas />],
-    ajustes: ['Ajustes', <Ajustes />], acerca: ['Acerca de', <Acerca />],
+    ajustes: ['Ajustes', <Ajustes />], acerca: ['Acerca de', <Acerca />], tarjetas: ['Realidad aumentada', <Tarjetas />],
   };
   const [title, body] = map[tool];
   return <><BackHeader title={title} />{body}</>;
@@ -310,5 +312,34 @@ function Acerca() {
       <p className="label" style={{ marginBottom: 14, textAlign: 'center' }}>Versión {__APP_VERSION__}</p>
       <p style={{ margin: 0, color: 'var(--ink2)' }}>Datos de los elementos: proyecto Periodic-Table-JSON (Bowserinator), basado en Wikipedia, licencia CC BY-SA 3.0. Nombres en español y contenido educativo de Essentia Ts.</p>
     </section>
+  );
+}
+
+/* ---------- Realidad aumentada: tarjetas ---------- */
+function Tarjetas() {
+  const { push } = useApp();
+  return (
+    <>
+      <section className="card">
+        <p style={{ margin: 0, fontSize: '.9rem', lineHeight: 1.5, fontWeight: 600 }}>
+          Imprime las tarjetas (o muéstralas en otra pantalla), abre la cámara y apunta a una: la molécula aparece en 3D encima.
+          Puedes poner varias tarjetas juntas para compararlas. La tarjeta <b>Libre</b> muestra el compuesto que elijas.
+        </p>
+        <motion.button whileTap={{ scale: 0.96 }} className="btn block" style={{ marginTop: 12, background: 'linear-gradient(90deg, #8B5CF6, #EC4899)', color: '#fff' }} onClick={() => push({ name: 'ar' })}>Abrir la cámara</motion.button>
+        <p className="label" style={{ marginTop: 10 }}>Consejos: buena luz, la tarjeta completa a la vista y sin doblar. El cuadro negro debe medir al menos 5 cm.</p>
+      </section>
+      <div className="grid2" style={{ gap: 10, marginTop: 12 }}>
+        {CARD_IDS.map((id) => {
+          const c = CARD_COMPOUND[id];
+          return (
+            <div key={id} className="card" style={{ padding: 12, textAlign: 'center' }}>
+              <div style={{ width: '100%', aspectRatio: '1' }} dangerouslySetInnerHTML={{ __html: MARKER_SVG[id] }} />
+              <b className="display" style={{ display: 'block', fontSize: '1.1rem', marginTop: 6 }}>{c ? c.f : 'Libre'}</b>
+              <span className="label">{c ? c.name : 'El compuesto que elijas'}</span>
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }

@@ -4,8 +4,9 @@ export type Tab = 'tabla' | 'buscar' | 'lab' | 'quiz' | 'mas';
 export type Route =
   | { name: 'ficha'; z: number }
   | { name: 'lewis'; topic?: number }
-  | { name: 'tool'; tool: ToolName };
-export type ToolName = 'calc' | 'comparar' | 'solubilidad' | 'moeller' | 'glosario' | 'notas' | 'ajustes' | 'acerca';
+  | { name: 'tool'; tool: ToolName }
+  | { name: 'ar'; key?: string };
+export type ToolName = 'calc' | 'comparar' | 'solubilidad' | 'moeller' | 'glosario' | 'notas' | 'ajustes' | 'acerca' | 'tarjetas';
 
 interface Settings { fontScale: number; motion: boolean; favs: number[]; notes: Record<number, string>; found: string[] }
 const DEFAULTS: Settings = { fontScale: 1, motion: true, favs: [], notes: {}, found: [] };
